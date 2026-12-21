@@ -30,6 +30,11 @@ public partial class FlyoutWindow : Window
         _hotkeyRecorder = new HotkeyRecorder(Dispatcher);
         InitializeComponent();
         Closed += (_, _) => _hotkeyRecorder.Dispose();
+        SizeChanged += (_, _) =>
+        {
+            if (IsVisible)
+                PositionNearTaskbar();
+        };
         SourceInitialized += (_, _) =>
         {
             var hwnd = new WindowInteropHelper(this).Handle;
@@ -42,7 +47,6 @@ public partial class FlyoutWindow : Window
     public void ShowFlyout()
     {
         SyncFromState();
-        UpdateLayout();
 
         var hwnd = new WindowInteropHelper(this).Handle;
         if (hwnd != IntPtr.Zero)
@@ -178,9 +182,8 @@ public partial class FlyoutWindow : Window
 
     private void PositionNearTaskbar()
     {
-        // Measure height accurately before placing
-        Measure(new System.Windows.Size(Width, double.PositiveInfinity));
-        var height = ActualHeight > 0 ? ActualHeight : DesiredSize.Height;
+        // Never call Window.Measure() manually without Arrange() — read ActualHeight once laid out.
+        var height = ActualHeight > 0 ? ActualHeight : 306;
 
         var screen = Screen.FromPoint(System.Windows.Forms.Control.MousePosition);
         var wa = screen.WorkingArea;
