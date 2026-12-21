@@ -71,7 +71,10 @@ public partial class FlyoutWindow : Window
         try
         {
             var cfg = _controller.Config;
-            AwakeToggle.IsChecked = _controller.KeepAwake.IsEnabled;
+            var awakeOn = _controller.KeepAwake.IsEnabled;
+            AwakeToggle.IsChecked = awakeOn;
+            DurationBar.Opacity = awakeOn ? 1.0 : 0.55;
+            KeepScreenOnRow.Opacity = awakeOn ? 1.0 : 0.6;
 
             var remaining = _controller.KeepAwake.Remaining;
             if (remaining.HasValue && remaining.Value > TimeSpan.Zero)
@@ -87,11 +90,11 @@ public partial class FlyoutWindow : Window
             }
 
             DurIndefinite.IsChecked = cfg.Duration == AwakeDuration.Indefinite;
-            Dur30m.IsChecked = cfg.Duration == AwakeDuration.Minutes30;
             Dur1h.IsChecked = cfg.Duration == AwakeDuration.Hours1;
-            Dur2h.IsChecked = cfg.Duration == AwakeDuration.Hours2;
+            Dur6h.IsChecked = cfg.Duration == AwakeDuration.Hours6;
+            Dur12h.IsChecked = cfg.Duration == AwakeDuration.Hours12;
 
-            LidNoSleepCheck.IsChecked = _controller.LidAction.IsNoSleepApplied;
+            LidNoSleepToggle.IsChecked = _controller.LidAction.IsNoSleepApplied;
             if (_controller.LidAction.WasExternallyModified)
             {
                 LidWarningBadge.Visibility = Visibility.Visible;
@@ -103,9 +106,9 @@ public partial class FlyoutWindow : Window
                 LidWarningBadge.Visibility = Visibility.Collapsed;
             }
 
-            KeepScreenOnCheck.IsChecked = cfg.KeepScreenOn;
-            PreventAutoWakeCheck.IsChecked = cfg.PreventAutoWakeOnScreenOff;
-            AutoStartCheck.IsChecked = AutoStartService.IsEnabled();
+            KeepScreenOnToggle.IsChecked = cfg.KeepScreenOn;
+            PreventAutoWakeToggle.IsChecked = cfg.PreventAutoWakeOnScreenOff;
+            AutoStartToggle.IsChecked = AutoStartService.IsEnabled();
 
             SyncHotkeyButton(LidHotkeyButton, HotkeySlot.LidToggle, cfg.LidToggleHotkey, _controller.LidHotkeyError);
             SyncHotkeyButton(ScreenOffHotkeyButton, HotkeySlot.ScreenOff, cfg.ScreenOffHotkey, _controller.ScreenOffHotkeyError);
@@ -218,19 +221,19 @@ public partial class FlyoutWindow : Window
     private void OnLidNoSleepClick(object sender, RoutedEventArgs e)
     {
         if (_isSyncing) return;
-        _controller.SetLidNoSleep(LidNoSleepCheck.IsChecked == true);
+        _controller.SetLidNoSleep(LidNoSleepToggle.IsChecked == true);
     }
 
     private void OnKeepScreenOnClick(object sender, RoutedEventArgs e)
     {
         if (_isSyncing) return;
-        _controller.SetKeepScreenOn(KeepScreenOnCheck.IsChecked == true);
+        _controller.SetKeepScreenOn(KeepScreenOnToggle.IsChecked == true);
     }
 
     private void OnPreventAutoWakeClick(object sender, RoutedEventArgs e)
     {
         if (_isSyncing) return;
-        _controller.SetPreventAutoWake(PreventAutoWakeCheck.IsChecked == true);
+        _controller.SetPreventAutoWake(PreventAutoWakeToggle.IsChecked == true);
     }
 
     private void OnScreenOffClick(object sender, RoutedEventArgs e)
@@ -253,7 +256,7 @@ public partial class FlyoutWindow : Window
     private void OnAutoStartClick(object sender, RoutedEventArgs e)
     {
         if (_isSyncing) return;
-        AutoStartService.SetEnabled(AutoStartCheck.IsChecked == true);
+        AutoStartService.SetEnabled(AutoStartToggle.IsChecked == true);
     }
 
     private void OnExitClick(object sender, RoutedEventArgs e)

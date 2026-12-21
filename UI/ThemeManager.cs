@@ -41,27 +41,32 @@ public static class ThemeManager
     {
         var light = IsAppLightTheme();
 
-        SetBrush(resources, "SurfaceBrush", light ? "#F9F9F9" : "#242424");
-        SetBrush(resources, "SegmentTrackBrush", light ? "#EAEAEA" : "#1B1B1B");
-        SetBrush(resources, "SegmentActiveBrush", light ? "#FFFFFF" : "#343434");
-        SetBrush(resources, "ControlBrush", light ? "#FFFFFF" : "#2E2E2E");
-        SetBrush(resources, "ControlHoverBrush", light ? "#F2F2F2" : "#383838");
-        SetBrush(resources, "ControlPressedBrush", light ? "#E6E6E6" : "#404040");
-        SetBrush(resources, "SubtleHoverBrush", light ? "#EDEDED" : "#323232");
-        SetBrush(resources, "BorderBrushToken", light ? "#E0E0E0" : "#3A3A3A");
-        SetBrush(resources, "DividerBrush", light ? "#E5E5E5" : "#343434");
+        SetBrush(resources, "SurfaceBrush", light ? "#F3F3F3" : "#1C1C1C");
+        SetBrush(resources, "CardBrush", light ? "#FFFFFF" : "#272727");
+        SetBrush(resources, "CardBorderBrush", light ? "#E5E5E5" : "#333333");
+        SetBrush(resources, "SegmentTrackBrush", light ? "#EFEFEF" : "#1D1D1D");
+        SetBrush(resources, "SegmentActiveBrush", light ? "#FFFFFF" : "#353535");
+        SetBrush(resources, "KeycapBrush", light ? "#F3F3F3" : "#313131");
+        SetBrush(resources, "KeycapHoverBrush", light ? "#EAEAEA" : "#3C3C3C");
+        SetBrush(resources, "KeycapBorderBrush", light ? "#DFDFDF" : "#444444");
+        SetBrush(resources, "ControlBrush", light ? "#F6F6F6" : "#323232");
+        SetBrush(resources, "ControlHoverBrush", light ? "#ECECEC" : "#3C3C3C");
+        SetBrush(resources, "ControlPressedBrush", light ? "#E2E2E2" : "#444444");
+        SetBrush(resources, "SubtleHoverBrush", light ? "#F0F0F0" : "#323232");
+        SetBrush(resources, "BorderBrushToken", light ? "#DCDCDC" : "#3B3B3B");
+        SetBrush(resources, "DividerBrush", light ? "#ECECEC" : "#333333");
 
         SetBrush(resources, "TextPrimaryBrush", light ? "#1A1A1A" : "#F3F3F3");
-        SetBrush(resources, "TextSecondaryBrush", light ? "#666666" : "#A0A0A0");
-        SetBrush(resources, "TextMutedBrush", light ? "#8A8A8A" : "#7C7C7C");
+        SetBrush(resources, "TextSecondaryBrush", light ? "#606060" : "#A6A6A6");
+        SetBrush(resources, "TextMutedBrush", light ? "#767676" : "#8E8E8E");
 
         SetBrush(resources, "AccentBrush", light ? "#0067C0" : "#60CDFF");
         SetBrush(resources, "AccentHoverBrush", light ? "#1975C5" : "#76D5FF");
         SetBrush(resources, "AccentPressedBrush", light ? "#005A9E" : "#4CC2FF");
         SetBrush(resources, "AccentForegroundBrush", light ? "#FFFFFF" : "#0B1924");
 
-        SetBrush(resources, "ToggleOffTrackBrush", light ? "#FFFFFF" : "#242424");
-        SetBrush(resources, "ToggleOffBorderBrush", light ? "#868686" : "#9E9E9E");
+        SetBrush(resources, "ToggleOffTrackBrush", light ? "#FFFFFF" : "#272727");
+        SetBrush(resources, "ToggleOffBorderBrush", light ? "#868686" : "#9A9A9A");
         SetBrush(resources, "ToggleOffKnobBrush", light ? "#5D5D5D" : "#D2D2D2");
         SetBrush(resources, "ToggleOnKnobBrush", light ? "#FFFFFF" : "#0B1924");
 

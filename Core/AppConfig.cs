@@ -6,9 +6,9 @@ namespace StayOn.Core;
 public enum AwakeDuration
 {
     Indefinite = 0,
-    Minutes30 = 30,
     Hours1 = 60,
-    Hours2 = 120
+    Hours6 = 360,
+    Hours12 = 720
 }
 
 public sealed record LidSchemeSnapshot(uint AcValue, uint DcValue);
@@ -52,6 +52,8 @@ public sealed class AppConfig
                 var cfg = JsonSerializer.Deserialize<AppConfig>(json, JsonOptions);
                 if (cfg is not null)
                 {
+                    if (!Enum.IsDefined(cfg.Duration))
+                        cfg.Duration = AwakeDuration.Indefinite;
                     cfg.LidToggleHotkey ??= HotkeyBinding.DefaultLidToggle;
                     cfg.ScreenOffHotkey ??= HotkeyBinding.DefaultScreenOff;
                     return cfg;

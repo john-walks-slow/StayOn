@@ -6,7 +6,7 @@
         ShowInTaskbar="False"
         Topmost="True"
         SizeToContent="Height"
-        Width="324"
+        Width="344"
         Background="{DynamicResource SurfaceBrush}"
         Foreground="{DynamicResource TextPrimaryBrush}"
         FontFamily="Microsoft YaHei UI, Segoe UI"
@@ -14,9 +14,11 @@
         PreviewKeyDown="OnWindowPreviewKeyDown">
 
     <Window.Resources>
-        <!-- Win11 Fluent ToggleSwitch -->
+        <!-- Win11 Fluent ToggleSwitch (40x20) -->
         <Style x:Key="FluentToggleStyle" TargetType="CheckBox">
             <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="HorizontalAlignment" Value="Right"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="CheckBox">
@@ -43,6 +45,13 @@
                             </Trigger>
                             <MultiTrigger>
                                 <MultiTrigger.Conditions>
+                                    <Condition Property="IsChecked" Value="False"/>
+                                    <Condition Property="IsMouseOver" Value="True"/>
+                                </MultiTrigger.Conditions>
+                                <Setter TargetName="Track" Property="Background" Value="{DynamicResource SubtleHoverBrush}"/>
+                            </MultiTrigger>
+                            <MultiTrigger>
+                                <MultiTrigger.Conditions>
                                     <Condition Property="IsChecked" Value="True"/>
                                     <Condition Property="IsMouseOver" Value="True"/>
                                 </MultiTrigger.Conditions>
@@ -55,54 +64,41 @@
             </Setter>
         </Style>
 
-        <!-- Win11 Fluent CheckBox -->
-        <Style x:Key="FluentCheckBoxStyle" TargetType="CheckBox">
-            <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}"/>
-            <Setter Property="FontSize" Value="13"/>
+        <!-- Compact Footer ToggleSwitch (32x16) -->
+        <Style x:Key="CompactToggleStyle" TargetType="CheckBox">
             <Setter Property="Cursor" Value="Hand"/>
-            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="CheckBox">
-                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Background="Transparent">
-                            <Border x:Name="Box"
-                                    Width="18" Height="18"
-                                    CornerRadius="4"
-                                    Background="Transparent"
-                                    BorderBrush="{DynamicResource CheckboxBorderBrush}"
-                                    BorderThickness="1.2"
-                                    VerticalAlignment="Center">
-                                <TextBlock x:Name="CheckGlyph"
-                                           Text="&#xE73E;"
-                                           FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
-                                           FontSize="11"
-                                           Foreground="{DynamicResource AccentForegroundBrush}"
-                                           HorizontalAlignment="Center"
-                                           VerticalAlignment="Center"
-                                           Visibility="Collapsed"/>
-                            </Border>
-                            <ContentPresenter Margin="10,0,0,0" VerticalAlignment="Center"/>
-                        </StackPanel>
+                        <Border x:Name="Track"
+                                Width="32" Height="17"
+                                CornerRadius="8.5"
+                                Background="{DynamicResource ToggleOffTrackBrush}"
+                                BorderBrush="{DynamicResource ToggleOffBorderBrush}"
+                                BorderThickness="1">
+                            <Ellipse x:Name="Knob"
+                                     Width="10" Height="10"
+                                     HorizontalAlignment="Left"
+                                     VerticalAlignment="Center"
+                                     Margin="2.5,0,0,0"
+                                     Fill="{DynamicResource ToggleOffKnobBrush}"/>
+                        </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsChecked" Value="True">
-                                <Setter TargetName="Box" Property="Background" Value="{DynamicResource AccentBrush}"/>
-                                <Setter TargetName="Box" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
-                                <Setter TargetName="CheckGlyph" Property="Visibility" Value="Visible"/>
+                                <Setter TargetName="Track" Property="Background" Value="{DynamicResource AccentBrush}"/>
+                                <Setter TargetName="Track" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+                                <Setter TargetName="Knob" Property="HorizontalAlignment" Value="Right"/>
+                                <Setter TargetName="Knob" Property="Margin" Value="0,0,2.5,0"/>
+                                <Setter TargetName="Knob" Property="Fill" Value="{DynamicResource ToggleOnKnobBrush}"/>
                             </Trigger>
-                            <MultiTrigger>
-                                <MultiTrigger.Conditions>
-                                    <Condition Property="IsChecked" Value="False"/>
-                                    <Condition Property="IsMouseOver" Value="True"/>
-                                </MultiTrigger.Conditions>
-                                <Setter TargetName="Box" Property="Background" Value="{DynamicResource SubtleHoverBrush}"/>
-                            </MultiTrigger>
                             <MultiTrigger>
                                 <MultiTrigger.Conditions>
                                     <Condition Property="IsChecked" Value="True"/>
                                     <Condition Property="IsMouseOver" Value="True"/>
                                 </MultiTrigger.Conditions>
-                                <Setter TargetName="Box" Property="Background" Value="{DynamicResource AccentHoverBrush}"/>
-                                <Setter TargetName="Box" Property="BorderBrush" Value="{DynamicResource AccentHoverBrush}"/>
+                                <Setter TargetName="Track" Property="Background" Value="{DynamicResource AccentHoverBrush}"/>
+                                <Setter TargetName="Track" Property="BorderBrush" Value="{DynamicResource AccentHoverBrush}"/>
                             </MultiTrigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -131,7 +127,7 @@
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsChecked" Value="True">
                                 <Setter TargetName="Pill" Property="Background" Value="{DynamicResource SegmentActiveBrush}"/>
-                                <Setter TargetName="Pill" Property="BorderBrush" Value="{DynamicResource BorderBrushToken}"/>
+                                <Setter TargetName="Pill" Property="BorderBrush" Value="{DynamicResource CardBorderBrush}"/>
                                 <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}"/>
                                 <Setter Property="FontWeight" Value="SemiBold"/>
                             </Trigger>
@@ -149,46 +145,16 @@
             </Setter>
         </Style>
 
-        <!-- Primary Action Button (Screen Off) -->
-        <Style x:Key="ActionButtonStyle" TargetType="Button">
-            <Setter Property="Background" Value="{DynamicResource ControlBrush}"/>
-            <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}"/>
-            <Setter Property="BorderBrush" Value="{DynamicResource BorderBrushToken}"/>
+        <!-- Unified Click-to-Record Hotkey Keycap -->
+        <Style x:Key="KeycapButtonStyle" TargetType="Button">
+            <Setter Property="Background" Value="{DynamicResource KeycapBrush}"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource KeycapBorderBrush}"/>
             <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="Cursor" Value="Hand"/>
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="Button">
-                        <Border x:Name="Bd"
-                                CornerRadius="6"
-                                Padding="12,9"
-                                Background="{TemplateBinding Background}"
-                                BorderBrush="{TemplateBinding BorderBrush}"
-                                BorderThickness="{TemplateBinding BorderThickness}">
-                            <ContentPresenter/>
-                        </Border>
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource ControlHoverBrush}"/>
-                            </Trigger>
-                            <Trigger Property="IsPressed" Value="True">
-                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource ControlPressedBrush}"/>
-                            </Trigger>
-                        </ControlTemplate.Triggers>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
-
-        <!-- Inline Click-to-Record Hotkey Button -->
-        <Style x:Key="HotkeyButtonStyle" TargetType="Button">
-            <Setter Property="Background" Value="Transparent"/>
-            <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}"/>
-            <Setter Property="BorderBrush" Value="Transparent"/>
-            <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="FontSize" Value="11.5"/>
+            <Setter Property="FontSize" Value="11"/>
             <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="Padding" Value="7,3"/>
+            <Setter Property="MinHeight" Value="22"/>
             <Setter Property="VerticalAlignment" Value="Center"/>
             <Setter Property="ToolTipService.InitialShowDelay" Value="200"/>
             <Setter Property="Template">
@@ -204,8 +170,7 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource SubtleHoverBrush}"/>
-                                <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource BorderBrushToken}"/>
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource KeycapHoverBrush}"/>
                                 <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}"/>
                             </Trigger>
                             <Trigger Property="Tag" Value="Recording">
@@ -224,18 +189,83 @@
             </Setter>
         </Style>
 
+        <!-- Screen-Off Row Clickable Title -->
+        <Style x:Key="RowActionButtonStyle" TargetType="Button">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="HorizontalContentAlignment" Value="Left"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd"
+                                CornerRadius="5"
+                                Padding="6,4"
+                                Margin="-6,-4,0,-4"
+                                Background="{TemplateBinding Background}">
+                            <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                              VerticalAlignment="{TemplateBinding VerticalContentAlignment}"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource SubtleHoverBrush}"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource ControlPressedBrush}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Screen-Off Right Action Pill (40px wide, aligned with Toggles) -->
+        <Style x:Key="ScreenOffTriggerButtonStyle" TargetType="Button">
+            <Setter Property="Width" Value="40"/>
+            <Setter Property="Height" Value="26"/>
+            <Setter Property="Background" Value="{DynamicResource ControlBrush}"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderBrushToken}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="HorizontalAlignment" Value="Right"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd"
+                                CornerRadius="6"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource ControlHoverBrush}"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource ControlPressedBrush}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
         <!-- Subtle Footer Ghost Button -->
         <Style x:Key="GhostButtonStyle" TargetType="Button">
             <Setter Property="Background" Value="Transparent"/>
             <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}"/>
-            <Setter Property="FontSize" Value="12.5"/>
+            <Setter Property="FontSize" Value="12"/>
             <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
                         <Border x:Name="Bd"
                                 CornerRadius="5"
-                                Padding="10,5"
+                                Padding="8,4"
                                 Background="{TemplateBinding Background}">
                             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
@@ -252,146 +282,197 @@
                 </Setter.Value>
             </Setter>
         </Style>
+
+        <!-- Grouped Card Border Style -->
+        <Style x:Key="GroupCardStyle" TargetType="Border">
+            <Setter Property="Background" Value="{DynamicResource CardBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource CardBorderBrush}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="8"/>
+            <Setter Property="Padding" Value="14,12"/>
+        </Style>
     </Window.Resources>
 
     <Border BorderBrush="{DynamicResource BorderBrushToken}" BorderThickness="1" CornerRadius="8">
-        <StackPanel Margin="16,14,16,12">
+        <StackPanel Margin="12,12,12,10">
 
-            <!-- Section 1: Keep Awake -->
-            <Grid>
+            <!-- Card 1: Keep Awake -->
+            <Border Style="{StaticResource GroupCardStyle}">
+                <StackPanel>
+                    <!-- Row 1: Keep Awake Master Toggle -->
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="40"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <TextBlock Text="保持唤醒"
+                                       FontSize="14"
+                                       FontWeight="SemiBold"
+                                       Foreground="{DynamicResource TextPrimaryBrush}"
+                                       VerticalAlignment="Center"/>
+                            <TextBlock x:Name="CountdownText"
+                                       Margin="8,1,0,0"
+                                       FontSize="12"
+                                       FontWeight="SemiBold"
+                                       Foreground="{DynamicResource AccentBrush}"
+                                       VerticalAlignment="Center"
+                                       Visibility="Collapsed"/>
+                        </StackPanel>
+                        <CheckBox x:Name="AwakeToggle"
+                                  Grid.Column="1"
+                                  Style="{StaticResource FluentToggleStyle}"
+                                  Click="OnAwakeToggleClick"/>
+                    </Grid>
+
+                    <!-- Row 2: Duration Segmented Bar -->
+                    <Border x:Name="DurationBar"
+                            Margin="0,12,0,0"
+                            Padding="3"
+                            CornerRadius="7"
+                            Background="{DynamicResource SegmentTrackBrush}">
+                        <UniformGrid Columns="4">
+                            <RadioButton x:Name="DurIndefinite" Content="无限" GroupName="AwakeDur"
+                                         Style="{StaticResource SegmentRadioStyle}" Click="OnDurationClick" Tag="0"/>
+                            <RadioButton x:Name="Dur1h" Content="1小时" GroupName="AwakeDur"
+                                         Style="{StaticResource SegmentRadioStyle}" Click="OnDurationClick" Tag="60"/>
+                            <RadioButton x:Name="Dur6h" Content="6小时" GroupName="AwakeDur"
+                                         Style="{StaticResource SegmentRadioStyle}" Click="OnDurationClick" Tag="360"/>
+                            <RadioButton x:Name="Dur12h" Content="12小时" GroupName="AwakeDur"
+                                         Style="{StaticResource SegmentRadioStyle}" Click="OnDurationClick" Tag="720"/>
+                        </UniformGrid>
+                    </Border>
+
+                    <!-- Internal Divider -->
+                    <Border Height="1" Margin="0,12,0,11" Background="{DynamicResource DividerBrush}"/>
+
+                    <!-- Row 3: Lid No Sleep -->
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="40"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <TextBlock Text="合盖也不睡眠"
+                                       FontSize="13"
+                                       Foreground="{DynamicResource TextPrimaryBrush}"
+                                       VerticalAlignment="Center"/>
+                            <Border x:Name="LidWarningBadge"
+                                    Margin="6,0,0,0"
+                                    Padding="2"
+                                    Background="Transparent"
+                                    VerticalAlignment="Center"
+                                    Visibility="Collapsed"
+                                    ToolTipService.InitialShowDelay="120">
+                                <TextBlock Text="&#xE7BA;"
+                                           FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
+                                           FontSize="13"
+                                           Foreground="{DynamicResource WarningBrush}"
+                                           VerticalAlignment="Center"/>
+                            </Border>
+                        </StackPanel>
+                        <Button x:Name="LidHotkeyButton"
+                                Grid.Column="1"
+                                Margin="8,0,10,0"
+                                Style="{StaticResource KeycapButtonStyle}"
+                                Click="OnLidHotkeyClick"/>
+                        <CheckBox x:Name="LidNoSleepToggle"
+                                  Grid.Column="2"
+                                  Style="{StaticResource FluentToggleStyle}"
+                                  Click="OnLidNoSleepClick"/>
+                    </Grid>
+
+                    <!-- Row 4: Keep Screen On -->
+                    <Grid x:Name="KeepScreenOnRow" Margin="0,11,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="40"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="保持屏幕常亮"
+                                   FontSize="13"
+                                   Foreground="{DynamicResource TextPrimaryBrush}"
+                                   VerticalAlignment="Center"/>
+                        <CheckBox x:Name="KeepScreenOnToggle"
+                                  Grid.Column="1"
+                                  Style="{StaticResource FluentToggleStyle}"
+                                  Click="OnKeepScreenOnClick"/>
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+            <!-- Card 2: Screen Off -->
+            <Border Margin="0,8,0,0" Style="{StaticResource GroupCardStyle}" Padding="14,10,14,12">
+                <StackPanel>
+                    <!-- Row 1: Turn Off Screen Action -->
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="40"/>
+                        </Grid.ColumnDefinitions>
+                        <Button x:Name="ScreenOffButton"
+                                Style="{StaticResource RowActionButtonStyle}"
+                                Click="OnScreenOffClick">
+                            <TextBlock Text="立即熄屏"
+                                       FontSize="13.5"
+                                       FontWeight="SemiBold"
+                                       VerticalAlignment="Center"/>
+                        </Button>
+                        <Button x:Name="ScreenOffHotkeyButton"
+                                Grid.Column="1"
+                                Margin="8,0,10,0"
+                                Style="{StaticResource KeycapButtonStyle}"
+                                Click="OnScreenOffHotkeyClick"/>
+                        <Button Grid.Column="2"
+                                Style="{StaticResource ScreenOffTriggerButtonStyle}"
+                                ToolTip="立即熄屏"
+                                Click="OnScreenOffClick">
+                            <TextBlock Text="&#xE7F4;"
+                                       FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
+                                       FontSize="13"
+                                       Foreground="{DynamicResource TextPrimaryBrush}"
+                                       VerticalAlignment="Center"/>
+                        </Button>
+                    </Grid>
+
+                    <!-- Internal Divider -->
+                    <Border Height="1" Margin="0,10,0,11" Background="{DynamicResource DividerBrush}"/>
+
+                    <!-- Row 2: Prevent Auto Wake -->
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="40"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="熄屏后防止自动亮屏"
+                                   FontSize="13"
+                                   Foreground="{DynamicResource TextPrimaryBrush}"
+                                   VerticalAlignment="Center"/>
+                        <CheckBox x:Name="PreventAutoWakeToggle"
+                                  Grid.Column="1"
+                                  Style="{StaticResource FluentToggleStyle}"
+                                  Click="OnPreventAutoWakeClick"/>
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+            <!-- Footer: App-level Utilities -->
+            <Grid Margin="6,10,2,0">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*"/>
                     <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                    <TextBlock Text="保持唤醒"
-                               FontSize="14"
-                               FontWeight="SemiBold"
-                               Foreground="{DynamicResource TextPrimaryBrush}"
-                               VerticalAlignment="Center"/>
-                    <TextBlock x:Name="CountdownText"
-                               Margin="8,1,0,0"
+                    <TextBlock Text="开机自动启动"
                                FontSize="12"
-                               FontWeight="SemiBold"
-                               Foreground="{DynamicResource AccentBrush}"
-                               VerticalAlignment="Center"
-                               Visibility="Collapsed"/>
-                </StackPanel>
-                <CheckBox x:Name="AwakeToggle"
-                          Grid.Column="1"
-                          Style="{StaticResource FluentToggleStyle}"
-                          VerticalAlignment="Center"
-                          Click="OnAwakeToggleClick"/>
-            </Grid>
-
-            <!-- Duration Segmented Bar -->
-            <Border Margin="0,12,0,0"
-                    Padding="3"
-                    CornerRadius="7"
-                    Background="{DynamicResource SegmentTrackBrush}">
-                <UniformGrid Columns="4">
-                    <RadioButton x:Name="DurIndefinite" Content="无限" GroupName="AwakeDur"
-                                 Style="{StaticResource SegmentRadioStyle}" Click="OnDurationClick" Tag="0"/>
-                    <RadioButton x:Name="Dur30m" Content="30分钟" GroupName="AwakeDur"
-                                 Style="{StaticResource SegmentRadioStyle}" Click="OnDurationClick" Tag="30"/>
-                    <RadioButton x:Name="Dur1h" Content="1小时" GroupName="AwakeDur"
-                                 Style="{StaticResource SegmentRadioStyle}" Click="OnDurationClick" Tag="60"/>
-                    <RadioButton x:Name="Dur2h" Content="2小时" GroupName="AwakeDur"
-                                 Style="{StaticResource SegmentRadioStyle}" Click="OnDurationClick" Tag="120"/>
-                </UniformGrid>
-            </Border>
-
-            <!-- Awake Modifiers -->
-            <Grid Margin="0,14,0,0">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="Auto"/>
-                    <ColumnDefinition Width="Auto"/>
-                    <ColumnDefinition Width="*"/>
-                </Grid.ColumnDefinitions>
-                <CheckBox x:Name="LidNoSleepCheck"
-                          Content="合盖也不睡眠"
-                          Style="{StaticResource FluentCheckBoxStyle}"
-                          Click="OnLidNoSleepClick"/>
-                <Border x:Name="LidWarningBadge"
-                        Grid.Column="1"
-                        Margin="6,0,0,0"
-                        Padding="3,2"
-                        Background="Transparent"
-                        VerticalAlignment="Center"
-                        Visibility="Collapsed"
-                        ToolTipService.InitialShowDelay="120">
-                    <TextBlock Text="&#xE7BA;"
-                               FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
-                               FontSize="13"
-                               Foreground="{DynamicResource WarningBrush}"
+                               Foreground="{DynamicResource TextSecondaryBrush}"
                                VerticalAlignment="Center"/>
-                </Border>
-                <Button x:Name="LidHotkeyButton"
-                        Grid.Column="2"
-                        HorizontalAlignment="Right"
-                        Style="{StaticResource HotkeyButtonStyle}"
-                        Click="OnLidHotkeyClick"/>
-            </Grid>
-
-            <CheckBox x:Name="KeepScreenOnCheck"
-                      Margin="0,10,0,0"
-                      Content="保持屏幕常亮"
-                      Style="{StaticResource FluentCheckBoxStyle}"
-                      Click="OnKeepScreenOnClick"/>
-
-            <!-- Divider -->
-            <Border Height="1" Margin="0,14,0,14" Background="{DynamicResource DividerBrush}"/>
-
-            <!-- Section 2: Screen Off -->
-            <Grid>
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="8"/>
-                    <ColumnDefinition Width="Auto"/>
-                </Grid.ColumnDefinitions>
-                <Button x:Name="ScreenOffButton"
-                        Style="{StaticResource ActionButtonStyle}"
-                        Click="OnScreenOffClick">
-                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                        <TextBlock Text="&#xE7F4;"
-                                   FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
-                                   FontSize="14"
-                                   Foreground="{DynamicResource TextPrimaryBrush}"
-                                   VerticalAlignment="Center"/>
-                        <TextBlock Margin="9,0,0,0"
-                                   Text="立即熄屏"
-                                   FontSize="13"
-                                   VerticalAlignment="Center"/>
-                    </StackPanel>
-                </Button>
-                <Button x:Name="ScreenOffHotkeyButton"
-                        Grid.Column="2"
-                        Padding="8,9"
-                        Style="{StaticResource HotkeyButtonStyle}"
-                        BorderBrush="{DynamicResource BorderBrushToken}"
-                        Background="{DynamicResource ControlBrush}"
-                        Click="OnScreenOffHotkeyClick"/>
-            </Grid>
-
-            <CheckBox x:Name="PreventAutoWakeCheck"
-                      Margin="0,11,0,0"
-                      Content="熄屏后防止自动亮屏"
-                      Style="{StaticResource FluentCheckBoxStyle}"
-                      Click="OnPreventAutoWakeClick"/>
-
-            <!-- Divider -->
-            <Border Height="1" Margin="0,14,0,10" Background="{DynamicResource DividerBrush}"/>
-
-            <!-- Section 3: Footer -->
-            <Grid>
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="Auto"/>
-                </Grid.ColumnDefinitions>
-                <CheckBox x:Name="AutoStartCheck"
-                          Content="开机自动启动"
-                          Style="{StaticResource FluentCheckBoxStyle}"
-                          Click="OnAutoStartClick"/>
+                    <CheckBox x:Name="AutoStartToggle"
+                              Margin="8,0,0,0"
+                              Style="{StaticResource CompactToggleStyle}"
+                              Click="OnAutoStartClick"/>
+                </StackPanel>
                 <Button Grid.Column="1"
                         Content="退出"
                         Style="{StaticResource GhostButtonStyle}"
