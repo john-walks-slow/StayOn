@@ -6,10 +6,10 @@ using System.Windows.Input;
 using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Threading;
-using Awake.Native;
+using StayOn.Native;
 using Microsoft.Win32;
 
-namespace Awake.Core;
+namespace StayOn.Core;
 
 public sealed class ScreenOffService : IDisposable
 {

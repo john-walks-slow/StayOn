@@ -1,10 +1,10 @@
 using System.Windows;
 using System.Windows.Input;
 using System.Windows.Interop;
-using Awake.Core;
-using Awake.Native;
+using StayOn.Core;
+using StayOn.Native;
 
-namespace Awake.UI;
+namespace StayOn.UI;
 
 public partial class ScreenOffNoticeDialog : Window
 {

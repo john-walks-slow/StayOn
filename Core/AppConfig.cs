@@ -1,7 +1,7 @@
 using System.IO;
 using System.Text.Json;
 
-namespace Awake.Core;
+namespace StayOn.Core;
 
 public enum AwakeDuration
 {
@@ -25,8 +25,8 @@ public sealed class AppConfig
     public HotkeyBinding ScreenOffHotkey { get; set; } = HotkeyBinding.DefaultScreenOff;
 
     /// <summary>
-    /// Persisted snapshot of original AC/DC lid actions before Awake changed them to 0.
-    /// Null when Awake is not currently holding a lid-action override.
+    /// Persisted snapshot of original AC/DC lid actions before StayOn changed them to 0.
+    /// Null when StayOn is not currently holding a lid-action override.
     /// </summary>
     public Dictionary<string, LidSchemeSnapshot>? LidOriginalSnapshot { get; set; }
 
@@ -38,7 +38,7 @@ public sealed class AppConfig
     public static string ConfigPath =>
         Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-            "Awake",
+            "StayOn",
             "config.json");
 
     public static AppConfig Load()

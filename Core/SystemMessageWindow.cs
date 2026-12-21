@@ -1,8 +1,8 @@
 using System.Runtime.InteropServices;
 using System.Windows.Interop;
-using Awake.Native;
+using StayOn.Native;
 
-namespace Awake.Core;
+namespace StayOn.Core;
 
 /// <summary>
 /// Hidden top-level Win32 window for receiving global hotkeys and power-setting broadcasts.
@@ -28,7 +28,7 @@ public sealed class SystemMessageWindow : IDisposable
 
     public SystemMessageWindow()
     {
-        var parameters = new HwndSourceParameters("AwakeSystemMessageWindow")
+        var parameters = new HwndSourceParameters("StayOnSystemMessageWindow")
         {
             Width = 0,
             Height = 0,

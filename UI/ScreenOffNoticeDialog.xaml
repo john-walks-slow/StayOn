@@ -1,4 +1,4 @@
-<Window x:Class="Awake.UI.ScreenOffNoticeDialog"
+<Window x:Class="StayOn.UI.ScreenOffNoticeDialog"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="熄屏防自动亮屏"

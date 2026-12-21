@@ -1,11 +1,11 @@
 using System.Drawing;
 using System.Windows;
 using System.Windows.Forms;
-using Awake.UI;
+using StayOn.UI;
 using Microsoft.Win32;
 using Application = System.Windows.Application;
 
-namespace Awake.Core;
+namespace StayOn.Core;
 
 public sealed class AppController : IDisposable
 {
@@ -313,7 +313,7 @@ public sealed class AppController : IDisposable
         string text;
         if (!KeepAwake.IsEnabled)
         {
-            text = "Awake - 已关闭";
+            text = "StayOn - 已关闭";
         }
         else
         {
@@ -327,7 +327,7 @@ public sealed class AppController : IDisposable
                     : $"{rem.Minutes:D2}:{rem.Seconds:D2}";
                 parts.Add($"剩余 {remStr}");
             }
-            text = "Awake - " + string.Join(" · ", parts);
+            text = "StayOn - " + string.Join(" · ", parts);
         }
 
         // WinForms NotifyIcon.Text limit is 63 chars

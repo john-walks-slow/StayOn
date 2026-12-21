@@ -1,7 +1,7 @@
 using System.Text.Json.Serialization;
-using Awake.Native;
+using StayOn.Native;
 
-namespace Awake.Core;
+namespace StayOn.Core;
 
 public sealed record HotkeyBinding(uint Modifiers, uint VirtualKey)
 {

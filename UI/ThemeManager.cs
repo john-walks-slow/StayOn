@@ -1,9 +1,9 @@
 using System.Windows;
 using System.Windows.Media;
-using Awake.Native;
+using StayOn.Native;
 using Microsoft.Win32;
 
-namespace Awake.UI;
+namespace StayOn.UI;
 
 public static class ThemeManager
 {

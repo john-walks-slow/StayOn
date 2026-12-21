@@ -1,9 +1,9 @@
 using System.Diagnostics;
 using System.Runtime.InteropServices;
 using System.Windows.Threading;
-using Awake.Native;
+using StayOn.Native;
 
-namespace Awake.Core;
+namespace StayOn.Core;
 
 /// <summary>
 /// Captures a single global hotkey combination using a temporary low-level keyboard hook,

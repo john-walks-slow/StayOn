@@ -3,11 +3,11 @@ using System.Windows.Forms;
 using System.Windows.Input;
 using System.Windows.Interop;
 using System.Windows.Media;
-using Awake.Core;
-using Awake.Native;
+using StayOn.Core;
+using StayOn.Native;
 using RadioButton = System.Windows.Controls.RadioButton;
 
-namespace Awake.UI;
+namespace StayOn.UI;
 
 public partial class FlyoutWindow : Window
 {

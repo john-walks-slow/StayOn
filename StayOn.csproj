@@ -9,11 +9,11 @@
     <UseWindowsForms>true</UseWindowsForms>
     <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
     <ApplicationManifest>app.manifest</ApplicationManifest>
-    <AssemblyName>Awake</AssemblyName>
-    <RootNamespace>Awake</RootNamespace>
+    <AssemblyName>StayOn</AssemblyName>
+    <RootNamespace>StayOn</RootNamespace>
     <EnableWindowsTargeting>true</EnableWindowsTargeting>
     <Version>1.0.0</Version>
-    <Authors>Awake</Authors>
+    <Authors>StayOn</Authors>
   </PropertyGroup>
 
 </Project>

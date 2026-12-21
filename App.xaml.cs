@@ -1,15 +1,15 @@
 using System.Threading;
 using System.Windows;
-using Awake.Core;
-using Awake.UI;
+using StayOn.Core;
+using StayOn.UI;
 using Application = System.Windows.Application;
 
-namespace Awake;
+namespace StayOn;
 
 public partial class App : Application
 {
-    private const string MutexName = "Local\\Awake_SingleInstance_Mutex";
-    private const string ShowEventName = "Local\\Awake_ShowFlyout_Event";
+    private const string MutexName = "Local\\StayOn_SingleInstance_Mutex";
+    private const string ShowEventName = "Local\\StayOn_ShowFlyout_Event";
 
     private Mutex? _singleInstanceMutex;
     private EventWaitHandle? _showEvent;

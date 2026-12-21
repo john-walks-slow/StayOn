@@ -1,7 +1,7 @@
 using System.Windows.Threading;
-using Awake.Native;
+using StayOn.Native;
 
-namespace Awake.Core;
+namespace StayOn.Core;
 
 public sealed class KeepAwakeService : IDisposable
 {

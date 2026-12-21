@@ -1,8 +1,8 @@
 using System.Drawing;
 using System.Drawing.Drawing2D;
-using Awake.Native;
+using StayOn.Native;
 
-namespace Awake.UI;
+namespace StayOn.UI;
 
 public static class TrayIconRenderer
 {

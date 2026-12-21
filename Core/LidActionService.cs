@@ -1,7 +1,7 @@
 using System.Runtime.InteropServices;
-using Awake.Native;
+using StayOn.Native;
 
-namespace Awake.Core;
+namespace StayOn.Core;
 
 public sealed class LidActionService
 {

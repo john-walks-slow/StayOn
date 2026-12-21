@@ -1,4 +1,4 @@
-# Awake AGENTS.md
+# StayOn AGENTS.md
 
 ## 目标
 
@@ -7,7 +7,7 @@
 ## 地图
 
 - `Native/Win32.cs` — `powrprof.dll`、`user32.dll`、`kernel32.dll`、`dwmapi.dll` P/Invoke 声明与常量。
-- `Core/AppConfig.cs` — `%LocalAppData%\Awake\config.json` 持久化配置、快捷键绑定与原始合盖设置快照。
+- `Core/AppConfig.cs` — `%LocalAppData%\StayOn\config.json` 持久化配置、快捷键绑定与原始合盖设置快照。
 - `Core/HotkeyBinding.cs` & `Core/HotkeyRecorder.cs` — 全局快捷键模型与录制器（录制期间临时使用 `WH_KEYBOARD_LL` 拦截系统组合键）。
 - `Core/KeepAwakeService.cs` — `SetThreadExecutionState` 防空闲睡眠/常亮及定时倒计时。
 - `Core/LidActionService.cs` — 枚举并读写全部电源方案的 `GUID_LIDCLOSE_ACTION`，支持快照还原与外部变更被动同步。
@@ -23,7 +23,7 @@
 
 - 构建：`dotnet build -c Release`
 - 发布（零外部依赖，离线可用）：`dotnet publish -c Release --no-build -o publish`
-- 运行：`.\publish\Awake.exe`
+- 运行：`.\publish\StayOn.exe`
 
 ## 规范
 

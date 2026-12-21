@@ -1,11 +1,11 @@
 using Microsoft.Win32;
 
-namespace Awake.Core;
+namespace StayOn.Core;
 
 public static class AutoStartService
 {
     private const string RunKeyPath = @"Software\Microsoft\Windows\CurrentVersion\Run";
-    private const string AppName = "Awake";
+    private const string AppName = "StayOn";
 
     public static bool IsEnabled()
     {
