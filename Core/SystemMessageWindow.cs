@@ -43,18 +43,48 @@ public sealed class SystemMessageWindow : IDisposable
         RegisterPowerNotification(Win32.GuidLidCloseAction);
         RegisterPowerNotification(Win32.GuidActivePowerScheme);
         RegisterPowerNotification(Win32.GuidConsoleDisplayState);
+    }
 
-        _lidHotkeyRegistered = Win32.RegisterHotKey(
-            Handle,
-            HotkeyIdLidToggle,
-            Win32.ModWin | Win32.ModAlt | Win32.ModNoRepeat,
-            Win32.VkL);
+    public (bool LidRegistered, bool ScreenOffRegistered) ApplyHotkeys(
+        HotkeyBinding lidHotkey,
+        HotkeyBinding screenOffHotkey)
+    {
+        SuspendHotkeys();
 
-        _screenOffHotkeyRegistered = Win32.RegisterHotKey(
-            Handle,
-            HotkeyIdScreenOff,
-            Win32.ModWin | Win32.ModAlt | Win32.ModNoRepeat,
-            Win32.VkS);
+        if (!lidHotkey.IsEmpty)
+        {
+            _lidHotkeyRegistered = Win32.RegisterHotKey(
+                Handle,
+                HotkeyIdLidToggle,
+                lidHotkey.Modifiers | Win32.ModNoRepeat,
+                lidHotkey.VirtualKey);
+        }
+
+        if (!screenOffHotkey.IsEmpty)
+        {
+            _screenOffHotkeyRegistered = Win32.RegisterHotKey(
+                Handle,
+                HotkeyIdScreenOff,
+                screenOffHotkey.Modifiers | Win32.ModNoRepeat,
+                screenOffHotkey.VirtualKey);
+        }
+
+        return (lidHotkey.IsEmpty || _lidHotkeyRegistered, screenOffHotkey.IsEmpty || _screenOffHotkeyRegistered);
+    }
+
+    public void SuspendHotkeys()
+    {
+        if (_lidHotkeyRegistered)
+        {
+            Win32.UnregisterHotKey(Handle, HotkeyIdLidToggle);
+            _lidHotkeyRegistered = false;
+        }
+
+        if (_screenOffHotkeyRegistered)
+        {
+            Win32.UnregisterHotKey(Handle, HotkeyIdScreenOff);
+            _screenOffHotkeyRegistered = false;
+        }
     }
 
     private void RegisterPowerNotification(Guid guid)

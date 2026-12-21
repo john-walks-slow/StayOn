@@ -49,6 +49,11 @@ internal static class Win32
     public const int VkLControl = 0xA2;
     public const int VkRControl = 0xA3;
     public const int VkControl = 0x11;
+    public const int VkLShift = 0xA0;
+    public const int VkRShift = 0xA1;
+    public const int VkShift = 0x10;
+    public const int VkBack = 0x08;
+    public const int VkEscape = 0x1B;
     public const int VkDelete = 0x2E;
     public const int VkS = 0x53;
     public const int VkL = 0x4C;

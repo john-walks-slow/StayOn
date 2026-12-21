@@ -6,7 +6,7 @@
         ShowInTaskbar="False"
         Topmost="True"
         SizeToContent="Height"
-        Width="308"
+        Width="324"
         Background="{DynamicResource SurfaceBrush}"
         Foreground="{DynamicResource TextPrimaryBrush}"
         FontFamily="Microsoft YaHei UI, Segoe UI"
@@ -180,6 +180,50 @@
             </Setter>
         </Style>
 
+        <!-- Inline Click-to-Record Hotkey Button -->
+        <Style x:Key="HotkeyButtonStyle" TargetType="Button">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}"/>
+            <Setter Property="BorderBrush" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="FontSize" Value="11.5"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Padding" Value="7,3"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="ToolTipService.InitialShowDelay" Value="200"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd"
+                                CornerRadius="5"
+                                Padding="{TemplateBinding Padding}"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource SubtleHoverBrush}"/>
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource BorderBrushToken}"/>
+                                <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}"/>
+                            </Trigger>
+                            <Trigger Property="Tag" Value="Recording">
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource SegmentTrackBrush}"/>
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+                                <Setter Property="Foreground" Value="{DynamicResource AccentBrush}"/>
+                                <Setter Property="FontWeight" Value="SemiBold"/>
+                            </Trigger>
+                            <Trigger Property="Tag" Value="Error">
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource WarningBrush}"/>
+                                <Setter Property="Foreground" Value="{DynamicResource WarningBrush}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
         <!-- Subtle Footer Ghost Button -->
         <Style x:Key="GhostButtonStyle" TargetType="Button">
             <Setter Property="Background" Value="Transparent"/>
@@ -282,12 +326,11 @@
                                Foreground="{DynamicResource WarningBrush}"
                                VerticalAlignment="Center"/>
                 </Border>
-                <TextBlock Grid.Column="2"
-                           Text="Win+Alt+L"
-                           FontSize="11.5"
-                           Foreground="{DynamicResource TextMutedBrush}"
-                           HorizontalAlignment="Right"
-                           VerticalAlignment="Center"/>
+                <Button x:Name="LidHotkeyButton"
+                        Grid.Column="2"
+                        HorizontalAlignment="Right"
+                        Style="{StaticResource HotkeyButtonStyle}"
+                        Click="OnLidHotkeyClick"/>
             </Grid>
 
             <CheckBox x:Name="KeepScreenOnCheck"
@@ -300,32 +343,35 @@
             <Border Height="1" Margin="0,14,0,14" Background="{DynamicResource DividerBrush}"/>
 
             <!-- Section 2: Screen Off -->
-            <Button x:Name="ScreenOffButton"
-                    Style="{StaticResource ActionButtonStyle}"
-                    Click="OnScreenOffClick">
-                <Grid>
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="Auto"/>
-                        <ColumnDefinition Width="*"/>
-                        <ColumnDefinition Width="Auto"/>
-                    </Grid.ColumnDefinitions>
-                    <TextBlock Text="&#xE7F4;"
-                               FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
-                               FontSize="14"
-                               Foreground="{DynamicResource TextPrimaryBrush}"
-                               VerticalAlignment="Center"/>
-                    <TextBlock Grid.Column="1"
-                               Margin="9,0,0,0"
-                               Text="立即熄屏"
-                               FontSize="13"
-                               VerticalAlignment="Center"/>
-                    <TextBlock Grid.Column="2"
-                               Text="Win+Alt+S"
-                               FontSize="11.5"
-                               Foreground="{DynamicResource TextMutedBrush}"
-                               VerticalAlignment="Center"/>
-                </Grid>
-            </Button>
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="8"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <Button x:Name="ScreenOffButton"
+                        Style="{StaticResource ActionButtonStyle}"
+                        Click="OnScreenOffClick">
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <TextBlock Text="&#xE7F4;"
+                                   FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
+                                   FontSize="14"
+                                   Foreground="{DynamicResource TextPrimaryBrush}"
+                                   VerticalAlignment="Center"/>
+                        <TextBlock Margin="9,0,0,0"
+                                   Text="立即熄屏"
+                                   FontSize="13"
+                                   VerticalAlignment="Center"/>
+                    </StackPanel>
+                </Button>
+                <Button x:Name="ScreenOffHotkeyButton"
+                        Grid.Column="2"
+                        Padding="8,9"
+                        Style="{StaticResource HotkeyButtonStyle}"
+                        BorderBrush="{DynamicResource BorderBrushToken}"
+                        Background="{DynamicResource ControlBrush}"
+                        Click="OnScreenOffHotkeyClick"/>
+            </Grid>
 
             <CheckBox x:Name="PreventAutoWakeCheck"
                       Margin="0,11,0,0"

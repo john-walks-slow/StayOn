@@ -21,6 +21,8 @@ public sealed class AppConfig
     public bool KeepScreenOn { get; set; } = false;
     public bool PreventAutoWakeOnScreenOff { get; set; } = true;
     public bool ScreenOffLockTipShown { get; set; } = false;
+    public HotkeyBinding LidToggleHotkey { get; set; } = HotkeyBinding.DefaultLidToggle;
+    public HotkeyBinding ScreenOffHotkey { get; set; } = HotkeyBinding.DefaultScreenOff;
 
     /// <summary>
     /// Persisted snapshot of original AC/DC lid actions before Awake changed them to 0.
@@ -49,7 +51,11 @@ public sealed class AppConfig
                 var json = File.ReadAllText(path);
                 var cfg = JsonSerializer.Deserialize<AppConfig>(json, JsonOptions);
                 if (cfg is not null)
+                {
+                    cfg.LidToggleHotkey ??= HotkeyBinding.DefaultLidToggle;
+                    cfg.ScreenOffHotkey ??= HotkeyBinding.DefaultScreenOff;
                     return cfg;
+                }
             }
         }
         catch

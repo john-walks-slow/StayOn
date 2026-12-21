@@ -1,15 +1,20 @@
 using System.Windows;
 using System.Windows.Input;
 using System.Windows.Interop;
+using Awake.Core;
 using Awake.Native;
 
 namespace Awake.UI;
 
 public partial class ScreenOffNoticeDialog : Window
 {
-    public ScreenOffNoticeDialog()
+    public ScreenOffNoticeDialog(HotkeyBinding screenOffHotkey)
     {
         InitializeComponent();
+        UnlockHotkeyLine.Text = screenOffHotkey.IsEmpty
+            ? "按 Esc 唤醒屏幕（当前未设置熄屏快捷键）"
+            : $"再次按下 {screenOffHotkey.DisplayText} 唤醒屏幕";
+
         SourceInitialized += (_, _) =>
         {
             var hwnd = new WindowInteropHelper(this).Handle;

@@ -20,6 +20,8 @@ public sealed class AppController : IDisposable
     public KeepAwakeService KeepAwake { get; }
     public LidActionService LidAction { get; }
     public ScreenOffService ScreenOff { get; }
+    public string? LidHotkeyError { get; private set; }
+    public string? ScreenOffHotkeyError { get; private set; }
 
     public AppController()
     {
@@ -47,6 +49,7 @@ public sealed class AppController : IDisposable
 
         SystemEvents.UserPreferenceChanged += OnSystemThemeChanged;
 
+        ApplyConfiguredHotkeys();
         ApplyInitialState();
         RefreshUI();
     }
@@ -141,6 +144,56 @@ public sealed class AppController : IDisposable
         RefreshUI();
     }
 
+    public void SuspendHotkeysForRecording()
+    {
+        _msgWindow.SuspendHotkeys();
+    }
+
+    public void ResumeHotkeysAfterRecording()
+    {
+        ApplyConfiguredHotkeys();
+        RefreshUI();
+    }
+
+    public void SetLidToggleHotkey(HotkeyBinding binding)
+    {
+        if (!binding.IsEmpty && binding == Config.ScreenOffHotkey)
+        {
+            ApplyConfiguredHotkeys();
+            LidHotkeyError = "与熄屏快捷键重复，未修改。";
+            RefreshUI();
+            return;
+        }
+
+        Config.LidToggleHotkey = binding;
+        Config.Save();
+        ApplyConfiguredHotkeys();
+        RefreshUI();
+    }
+
+    public void SetScreenOffHotkey(HotkeyBinding binding)
+    {
+        if (!binding.IsEmpty && binding == Config.LidToggleHotkey)
+        {
+            ApplyConfiguredHotkeys();
+            ScreenOffHotkeyError = "与合盖不睡眠快捷键重复，未修改。";
+            RefreshUI();
+            return;
+        }
+
+        Config.ScreenOffHotkey = binding;
+        Config.Save();
+        ApplyConfiguredHotkeys();
+        RefreshUI();
+    }
+
+    private void ApplyConfiguredHotkeys()
+    {
+        var (lidOk, screenOffOk) = _msgWindow.ApplyHotkeys(Config.LidToggleHotkey, Config.ScreenOffHotkey);
+        LidHotkeyError = lidOk ? null : "快捷键注册失败，可能已被其他程序占用。";
+        ScreenOffHotkeyError = screenOffOk ? null : "快捷键注册失败，可能已被其他程序占用。";
+    }
+
     public void TriggerScreenOff()
     {
         if (ScreenOff.IsLocked)
@@ -166,7 +219,7 @@ public sealed class AppController : IDisposable
             _showingNoticeDialog = true;
             try
             {
-                var dialog = new ScreenOffNoticeDialog();
+                var dialog = new ScreenOffNoticeDialog(Config.ScreenOffHotkey);
                 var confirmed = dialog.ShowDialog() == true;
                 if (!confirmed)
                     return;
@@ -180,7 +233,7 @@ public sealed class AppController : IDisposable
             }
         }
 
-        ScreenOff.EnterLockMode();
+        ScreenOff.EnterLockMode(Config.ScreenOffHotkey);
     }
 
     public void ShutdownApp()

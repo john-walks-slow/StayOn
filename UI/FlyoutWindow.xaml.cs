@@ -11,14 +11,25 @@ namespace Awake.UI;
 
 public partial class FlyoutWindow : Window
 {
+    private enum HotkeySlot
+    {
+        None,
+        LidToggle,
+        ScreenOff
+    }
+
     private readonly AppController _controller;
+    private readonly HotkeyRecorder _hotkeyRecorder;
+    private HotkeySlot _recordingSlot = HotkeySlot.None;
     private bool _isSyncing;
     private long _lastDeactivatedTickMs;
 
     public FlyoutWindow(AppController controller)
     {
         _controller = controller;
+        _hotkeyRecorder = new HotkeyRecorder(Dispatcher);
         InitializeComponent();
+        Closed += (_, _) => _hotkeyRecorder.Dispose();
         SourceInitialized += (_, _) =>
         {
             var hwnd = new WindowInteropHelper(this).Handle;
@@ -91,11 +102,78 @@ public partial class FlyoutWindow : Window
             KeepScreenOnCheck.IsChecked = cfg.KeepScreenOn;
             PreventAutoWakeCheck.IsChecked = cfg.PreventAutoWakeOnScreenOff;
             AutoStartCheck.IsChecked = AutoStartService.IsEnabled();
+
+            SyncHotkeyButton(LidHotkeyButton, HotkeySlot.LidToggle, cfg.LidToggleHotkey, _controller.LidHotkeyError);
+            SyncHotkeyButton(ScreenOffHotkeyButton, HotkeySlot.ScreenOff, cfg.ScreenOffHotkey, _controller.ScreenOffHotkeyError);
         }
         finally
         {
             _isSyncing = false;
         }
+    }
+
+    private void SyncHotkeyButton(
+        System.Windows.Controls.Button button,
+        HotkeySlot slot,
+        HotkeyBinding binding,
+        string? error)
+    {
+        if (_recordingSlot == slot)
+        {
+            button.Content = "按下快捷键...";
+            button.Tag = "Recording";
+            button.ToolTip = "按下组合键保存，Backspace 清除，Esc 取消";
+            return;
+        }
+
+        button.Content = binding.DisplayText;
+        if (!string.IsNullOrEmpty(error))
+        {
+            button.Tag = "Error";
+            button.ToolTip = $"{error} 点击重新设置";
+        }
+        else
+        {
+            button.Tag = null;
+            button.ToolTip = "点击修改快捷键（录制时按 Backspace 清除）";
+        }
+    }
+
+    private void ToggleHotkeyRecording(HotkeySlot slot)
+    {
+        if (_recordingSlot == slot)
+        {
+            CancelHotkeyRecording();
+            return;
+        }
+
+        _recordingSlot = slot;
+        _controller.SuspendHotkeysForRecording();
+        SyncFromState();
+
+        _hotkeyRecorder.Start(
+            onCaptured: captured =>
+            {
+                var target = _recordingSlot;
+                _recordingSlot = HotkeySlot.None;
+
+                if (target == HotkeySlot.LidToggle)
+                    _controller.SetLidToggleHotkey(captured);
+                else if (target == HotkeySlot.ScreenOff)
+                    _controller.SetScreenOffHotkey(captured);
+            },
+            onCancelled: CancelHotkeyRecording);
+    }
+
+    private void CancelHotkeyRecording()
+    {
+        if (_recordingSlot == HotkeySlot.None && !_hotkeyRecorder.IsRecording)
+            return;
+
+        _recordingSlot = HotkeySlot.None;
+        _hotkeyRecorder.Stop();
+        _controller.ResumeHotkeysAfterRecording();
+        SyncFromState();
     }
 
     private void PositionNearTaskbar()
@@ -154,8 +232,19 @@ public partial class FlyoutWindow : Window
 
     private void OnScreenOffClick(object sender, RoutedEventArgs e)
     {
+        CancelHotkeyRecording();
         Hide();
         _controller.TriggerScreenOff();
+    }
+
+    private void OnLidHotkeyClick(object sender, RoutedEventArgs e)
+    {
+        ToggleHotkeyRecording(HotkeySlot.LidToggle);
+    }
+
+    private void OnScreenOffHotkeyClick(object sender, RoutedEventArgs e)
+    {
+        ToggleHotkeyRecording(HotkeySlot.ScreenOff);
     }
 
     private void OnAutoStartClick(object sender, RoutedEventArgs e)
@@ -166,12 +255,14 @@ public partial class FlyoutWindow : Window
 
     private void OnExitClick(object sender, RoutedEventArgs e)
     {
+        CancelHotkeyRecording();
         Hide();
         _controller.ShutdownApp();
     }
 
     private void OnWindowDeactivated(object? sender, EventArgs e)
     {
+        CancelHotkeyRecording();
         _lastDeactivatedTickMs = Environment.TickCount64;
         if (IsVisible)
             Hide();
@@ -179,6 +270,12 @@ public partial class FlyoutWindow : Window
 
     private void OnWindowPreviewKeyDown(object sender, System.Windows.Input.KeyEventArgs e)
     {
+        if (_recordingSlot != HotkeySlot.None)
+        {
+            e.Handled = true;
+            return;
+        }
+
         if (e.Key == Key.Escape)
         {
             Hide();

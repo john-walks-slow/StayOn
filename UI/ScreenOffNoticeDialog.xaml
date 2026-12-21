@@ -36,7 +36,8 @@
                     <TextBlock Text="解锁方式"
                                FontSize="12"
                                Foreground="{DynamicResource TextSecondaryBrush}"/>
-                    <TextBlock Margin="0,4,0,0"
+                    <TextBlock x:Name="UnlockHotkeyLine"
+                               Margin="0,4,0,0"
                                Text="再次按下 Win + Alt + S 唤醒屏幕"
                                FontSize="13"
                                FontWeight="SemiBold"

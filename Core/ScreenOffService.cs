@@ -30,6 +30,8 @@ public sealed class ScreenOffService : IDisposable
     private bool _winDown;
     private bool _altDown;
     private bool _ctrlDown;
+    private bool _shiftDown;
+    private HotkeyBinding _unlockHotkey = HotkeyBinding.DefaultScreenOff;
     private long _lockStartedTickMs;
     private long _lastMonitorOffTickMs;
     private bool _disposed;
@@ -71,19 +73,23 @@ public sealed class ScreenOffService : IDisposable
         _initialOffTimer.Start();
     }
 
-    public void EnterLockMode()
+    public void EnterLockMode(HotkeyBinding unlockHotkey)
     {
         if (_isLocked)
             return;
 
+        _unlockHotkey = unlockHotkey;
         _isLocked = true;
         _isExitingLock = false;
         _lockStartedTickMs = Environment.TickCount64;
         _winDown = IsWinDown();
         _altDown = IsAltDown();
         _ctrlDown = IsCtrlDown();
-        // If user entered via Win+Alt+S, wait until S is released (or cooldown) before arming unlock
-        _unlockArmed = !IsKeyDown(Win32.VkS);
+        _shiftDown = IsShiftDown();
+
+        var triggerVk = unlockHotkey.IsEmpty ? Win32.VkEscape : (int)unlockHotkey.VirtualKey;
+        // If user entered via hotkey, wait until trigger key is released (or cooldown) before arming unlock
+        _unlockArmed = !IsKeyDown(triggerVk);
 
         CreateBlackoutWindows();
         InstallHooks();
@@ -277,9 +283,16 @@ public sealed class ScreenOffService : IDisposable
                 _ctrlDown = isKeyDown;
                 return new IntPtr(1);
             }
+            if (vk is Win32.VkLShift or Win32.VkRShift or Win32.VkShift)
+            {
+                _shiftDown = isKeyDown;
+                return new IntPtr(1);
+            }
 
-            // Arm unlock once the initial trigger S key is released
-            if (isKeyUp && vk == Win32.VkS)
+            var triggerVk = _unlockHotkey.IsEmpty ? Win32.VkEscape : (int)_unlockHotkey.VirtualKey;
+
+            // Arm unlock once the initial trigger key is released
+            if (isKeyUp && vk == triggerVk)
             {
                 _unlockArmed = true;
                 return new IntPtr(1);
@@ -289,8 +302,8 @@ public sealed class ScreenOffService : IDisposable
             if (vk == Win32.VkDelete && (_ctrlDown || IsCtrlDown()) && (_altDown || IsAltDown()))
                 return Win32.CallNextHookEx(_keyboardHook, nCode, wParam, lParam);
 
-            // Unlock on Win+Alt+S once armed (or after 600ms safety cooldown)
-            if (isKeyDown && vk == Win32.VkS && (_winDown || IsWinDown()) && (_altDown || IsAltDown()))
+            // Unlock on configured hotkey (or Esc fallback when hotkey is cleared)
+            if (isKeyDown && vk == triggerVk && MatchesUnlockModifiers())
             {
                 if (_unlockArmed || Environment.TickCount64 - _lockStartedTickMs > 600)
                 {
@@ -306,6 +319,24 @@ public sealed class ScreenOffService : IDisposable
         return Win32.CallNextHookEx(_keyboardHook, nCode, wParam, lParam);
     }
 
+    private bool MatchesUnlockModifiers()
+    {
+        if (_unlockHotkey.IsEmpty)
+            return true;
+
+        var win = _winDown || IsWinDown();
+        var alt = _altDown || IsAltDown();
+        var ctrl = _ctrlDown || IsCtrlDown();
+        var shift = _shiftDown || IsShiftDown();
+
+        var needWin = (_unlockHotkey.Modifiers & Win32.ModWin) != 0;
+        var needAlt = (_unlockHotkey.Modifiers & Win32.ModAlt) != 0;
+        var needCtrl = (_unlockHotkey.Modifiers & Win32.ModControl) != 0;
+        var needShift = (_unlockHotkey.Modifiers & Win32.ModShift) != 0;
+
+        return win == needWin && alt == needAlt && ctrl == needCtrl && shift == needShift;
+    }
+
     private void OnSessionSwitch(object sender, SessionSwitchEventArgs e)
     {
         if (!_isLocked)
@@ -319,6 +350,7 @@ public sealed class ScreenOffService : IDisposable
     private static bool IsWinDown() => IsKeyDown(Win32.VkLWin) || IsKeyDown(Win32.VkRWin);
     private static bool IsAltDown() => IsKeyDown(Win32.VkLMenu) || IsKeyDown(Win32.VkRMenu) || IsKeyDown(Win32.VkMenu);
     private static bool IsCtrlDown() => IsKeyDown(Win32.VkLControl) || IsKeyDown(Win32.VkRControl) || IsKeyDown(Win32.VkControl);
+    private static bool IsShiftDown() => IsKeyDown(Win32.VkLShift) || IsKeyDown(Win32.VkRShift) || IsKeyDown(Win32.VkShift);
 
     public void Dispose()
     {
