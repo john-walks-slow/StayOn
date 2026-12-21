@@ -1,0 +1,100 @@
+<Window x:Class="Awake.UI.ScreenOffNoticeDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="熄屏防自动亮屏"
+        WindowStyle="None"
+        ResizeMode="NoResize"
+        WindowStartupLocation="CenterScreen"
+        ShowInTaskbar="False"
+        Topmost="True"
+        SizeToContent="Height"
+        Width="360"
+        Background="{DynamicResource SurfaceBrush}"
+        Foreground="{DynamicResource TextPrimaryBrush}"
+        FontFamily="Microsoft YaHei UI, Segoe UI"
+        PreviewKeyDown="OnPreviewKeyDown">
+
+    <Border BorderBrush="{DynamicResource BorderBrushToken}" BorderThickness="1" CornerRadius="8">
+        <StackPanel Margin="20,18,20,16">
+            <TextBlock Text="熄屏防自动亮屏"
+                       FontSize="15"
+                       FontWeight="SemiBold"
+                       Foreground="{DynamicResource TextPrimaryBrush}"/>
+
+            <TextBlock Margin="0,10,0,0"
+                       Text="开启后，键鼠操作及其他应用不会唤醒桌面，屏幕将保持黑屏并自动重新关闭。"
+                       FontSize="13"
+                       LineHeight="20"
+                       TextWrapping="Wrap"
+                       Foreground="{DynamicResource TextSecondaryBrush}"/>
+
+            <Border Margin="0,12,0,0"
+                    Padding="12,10"
+                    CornerRadius="6"
+                    Background="{DynamicResource SegmentTrackBrush}">
+                <StackPanel>
+                    <TextBlock Text="解锁方式"
+                               FontSize="12"
+                               Foreground="{DynamicResource TextSecondaryBrush}"/>
+                    <TextBlock Margin="0,4,0,0"
+                               Text="再次按下 Win + Alt + S 唤醒屏幕"
+                               FontSize="13"
+                               FontWeight="SemiBold"
+                               Foreground="{DynamicResource TextPrimaryBrush}"/>
+                    <TextBlock Margin="0,2,0,0"
+                               Text="紧急情况可按 Ctrl + Alt + Del 退出"
+                               FontSize="12"
+                               Foreground="{DynamicResource TextSecondaryBrush}"/>
+                </StackPanel>
+            </Border>
+
+            <StackPanel Orientation="Horizontal"
+                        HorizontalAlignment="Right"
+                        Margin="0,18,0,0">
+                <Button Content="取消"
+                        Width="78"
+                        Height="32"
+                        Margin="0,0,8,0"
+                        Cursor="Hand"
+                        Click="OnCancelClick">
+                    <Button.Template>
+                        <ControlTemplate TargetType="Button">
+                            <Border x:Name="Bd" CornerRadius="6"
+                                    Background="{DynamicResource ControlBrush}"
+                                    BorderBrush="{DynamicResource BorderBrushToken}"
+                                    BorderThickness="1">
+                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="Bd" Property="Background" Value="{DynamicResource ControlHoverBrush}"/>
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Button.Template>
+                </Button>
+                <Button Content="立即熄屏"
+                        Width="92"
+                        Height="32"
+                        Cursor="Hand"
+                        Foreground="{DynamicResource AccentForegroundBrush}"
+                        FontWeight="SemiBold"
+                        Click="OnConfirmClick">
+                    <Button.Template>
+                        <ControlTemplate TargetType="Button">
+                            <Border x:Name="Bd" CornerRadius="6"
+                                    Background="{DynamicResource AccentBrush}">
+                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="Bd" Property="Background" Value="{DynamicResource AccentHoverBrush}"/>
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Button.Template>
+                </Button>
+            </StackPanel>
+        </StackPanel>
+    </Border>
+</Window>
