@@ -18,36 +18,41 @@ public static class TrayIconRenderer
 
         var lightTaskbar = ThemeManager.IsSystemLightTheme();
         var baseColor = lightTaskbar ? Color.FromArgb(24, 24, 24) : Color.FromArgb(245, 245, 245);
-        var mutedColor = lightTaskbar ? Color.FromArgb(120, 120, 120) : Color.FromArgb(145, 145, 145);
+        var mutedColor = lightTaskbar ? Color.FromArgb(128, 128, 128) : Color.FromArgb(142, 142, 142);
         var accentColor = lightTaskbar ? Color.FromArgb(0, 103, 192) : Color.FromArgb(96, 205, 255);
         var warnColor = lightTaskbar ? Color.FromArgb(202, 118, 0) : Color.FromArgb(252, 225, 0);
 
-        if (!awakeEnabled)
-        {
-            // Minimal hollow circle (resting / system default)
-            using var pen = new Pen(mutedColor, 2.6f);
-            g.DrawEllipse(pen, 6f, 6f, 20f, 20f);
-        }
-        else
-        {
-            // Crisp sun/awake ring with solid core
-            using var ringPen = new Pen(baseColor, 2.6f);
-            g.DrawEllipse(ringPen, 5.5f, 5.5f, 21f, 21f);
+        var isActive = awakeEnabled || lidNoSleep;
+        var ringColor = isActive ? baseColor : mutedColor;
+        var stemColor = hasWarning
+            ? warnColor
+            : lidNoSleep
+                ? accentColor
+                : isActive
+                    ? baseColor
+                    : mutedColor;
 
-            using var coreBrush = new SolidBrush(lidNoSleep ? accentColor : baseColor);
-            g.FillEllipse(coreBrush, 11f, 11f, 10f, 10f);
+        const float stroke = 3.2f;
+        const float cx = size / 2f;
+
+        // Open power ring (gap at top for the stem)
+        using (var ringPen = new Pen(ringColor, stroke)
+        {
+            StartCap = LineCap.Round,
+            EndCap = LineCap.Round
+        })
+        {
+            g.DrawArc(ringPen, 5.5f, 7.0f, 21f, 21f, -48f, 276f);
         }
 
-        // Subtle status dot at bottom-right when lid-no-sleep is active or warning present
-        if (hasWarning)
+        // Center power stem (no bottom-right status dot)
+        using (var stemPen = new Pen(stemColor, stroke)
         {
-            using var dotBrush = new SolidBrush(warnColor);
-            g.FillEllipse(dotBrush, 21f, 21f, 9f, 9f);
-        }
-        else if (lidNoSleep)
+            StartCap = LineCap.Round,
+            EndCap = LineCap.Round
+        })
         {
-            using var dotBrush = new SolidBrush(accentColor);
-            g.FillEllipse(dotBrush, 22f, 22f, 8f, 8f);
+            g.DrawLine(stemPen, cx, 4.5f, cx, 15.5f);
         }
 
         var hIcon = bmp.GetHicon();

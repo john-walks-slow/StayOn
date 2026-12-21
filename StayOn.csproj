@@ -9,6 +9,7 @@
     <UseWindowsForms>true</UseWindowsForms>
     <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
     <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>assets\stayon.ico</ApplicationIcon>
     <AssemblyName>StayOn</AssemblyName>
     <RootNamespace>StayOn</RootNamespace>
     <EnableWindowsTargeting>true</EnableWindowsTargeting>
