@@ -30,3 +30,4 @@
 - `SystemMessageWindow` 必须是顶层窗口，`RegisterPowerSettingNotification` 在 `HWND_MESSAGE` 上不会收到通知。
 - `LidActionService` 严禁在未清理快照时再次采样覆盖 `LidOriginalSnapshot`，确保异常崩溃后下次启动仍能还原真实原始值。
 - `ScreenOffService` 钩子内必须自行跟踪修饰键按下状态（`Win`/`Alt`/`Ctrl`），不可只依赖 `GetAsyncKeyState`。
+- Windows 电源策略、广播窗口与熄屏锁定的底层实测细节见 [261221-windows-power-and-screen-lock.md](docs/references/261221-windows-power-and-screen-lock.md)。
