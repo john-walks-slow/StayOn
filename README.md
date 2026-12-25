@@ -10,8 +10,8 @@
 
 | 压缩包 | 大小 | 说明 |
 | --- | --- | --- |
-| `StayOn-v*-win-x64-standalone.zip` | 约 60+ MB | 内置 .NET 运行库，**开箱即用**，不确定是否装过 .NET 时选这个 |
-| `StayOn-v*-win-x64-framework-dependent.zip` | 约 230 KB | 不含运行库，需本机已安装 **.NET 9 或更高版本 Desktop Runtime**（可 `winget install Microsoft.DotNet.DesktopRuntime.9`） |
+| `StayOn-v*-win-x64-with-dotnet.zip` | 约 62 MB | **自带 .NET**，解压即用；不确定是否装过 .NET 时选这个 |
+| `StayOn-v*-win-x64-no-dotnet.zip` | 约 103 KB | **不含 .NET**，需本机已安装 .NET 9 或更高版本 Desktop Runtime（缺失时双击会提示跳转下载，也可 `winget install Microsoft.DotNet.DesktopRuntime.9`） |
 
 ## 功能
 
@@ -45,7 +45,7 @@
 dotnet build -c Release
 ```
 
-打包自包含单文件（`standalone`，无需用户安装 .NET Runtime）：
+打包自带运行库单文件（`with-dotnet`，无需用户安装 .NET Runtime）：
 
 ```powershell
 dotnet publish StayOn.csproj -c Release -r win-x64 `
@@ -54,10 +54,10 @@ dotnet publish StayOn.csproj -c Release -r win-x64 `
   -p:IncludeNativeLibrariesForSelfExtract=true `
   -p:DebugType=none `
   -p:DebugSymbols=false `
-  -o publish/standalone
+  -o publish/with-dotnet
 ```
 
-打包依赖运行库单文件（`framework-dependent`，约 230 KB，需 .NET 9+ Desktop Runtime）：
+打包不含运行库单文件（`no-dotnet`，约 231 KB，需 .NET 9+ Desktop Runtime）：
 
 ```powershell
 dotnet publish StayOn.csproj -c Release -r win-x64 `
@@ -65,7 +65,7 @@ dotnet publish StayOn.csproj -c Release -r win-x64 `
   -p:PublishSingleFile=true `
   -p:DebugType=none `
   -p:DebugSymbols=false `
-  -o publish/framework-dependent
+  -o publish/no-dotnet
 ```
 
 ## 开源协议

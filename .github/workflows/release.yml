@@ -25,10 +25,10 @@ jobs:
         shell: pwsh
         run: |
           $tag = "${{ github.ref_name }}"
-          $version = if ($tag -match '^v(\d+\.\d+\.\d+.*)$') { $matches[1] } else { "1.0.1" }
+          $version = if ($tag -match '^v(\d+\.\d+\.\d+.*)$') { $matches[1] } else { "1.0.0" }
 
           # Self-contained single-file (no runtime required)
-          $standaloneDir = "publish/standalone"
+          $withDir = "publish/with-dotnet"
           dotnet publish StayOn.csproj -c Release -r win-x64 `
             --self-contained true `
             -p:PublishSingleFile=true `
@@ -36,43 +36,43 @@ jobs:
             -p:DebugType=none `
             -p:DebugSymbols=false `
             -p:Version=$version `
-            -o $standaloneDir
-          Copy-Item LICENSE, README.md $standaloneDir/
-          $standaloneZip = "publish/StayOn-$tag-win-x64-standalone.zip"
-          Compress-Archive -Path "$standaloneDir/*" -DestinationPath $standaloneZip -Force
+            -o $withDir
+          Copy-Item LICENSE, README.md $withDir/
+          $withZip = "publish/StayOn-$tag-win-x64-with-dotnet.zip"
+          Compress-Archive -Path "$withDir/*" -DestinationPath $withZip -Force
 
           # Framework-dependent single-file (identical features, requires .NET 9+ Desktop Runtime)
-          $fdDir = "publish/framework-dependent"
+          $noDir = "publish/no-dotnet"
           dotnet publish StayOn.csproj -c Release -r win-x64 `
             --self-contained false `
             -p:PublishSingleFile=true `
             -p:DebugType=none `
             -p:DebugSymbols=false `
             -p:Version=$version `
-            -o $fdDir
-          Copy-Item LICENSE, README.md $fdDir/
-          $fdZip = "publish/StayOn-$tag-win-x64-framework-dependent.zip"
-          Compress-Archive -Path "$fdDir/*" -DestinationPath $fdZip -Force
+            -o $noDir
+          Copy-Item LICENSE, README.md $noDir/
+          $noZip = "publish/StayOn-$tag-win-x64-no-dotnet.zip"
+          Compress-Archive -Path "$noDir/*" -DestinationPath $noZip -Force
 
-          "STANDALONE_ZIP=$standaloneZip" >> $env:GITHUB_ENV
-          "FD_ZIP=$fdZip" >> $env:GITHUB_ENV
+          "WITH_DOTNET_ZIP=$withZip" >> $env:GITHUB_ENV
+          "NO_DOTNET_ZIP=$noZip" >> $env:GITHUB_ENV
 
       - name: Create GitHub Release
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
           files: |
-            ${{ env.STANDALONE_ZIP }}
-            ${{ env.FD_ZIP }}
+            ${{ env.WITH_DOTNET_ZIP }}
+            ${{ env.NO_DOTNET_ZIP }}
           body: |
-            两个压缩包**功能完全相同**，仅区别于是否内置 .NET 运行库，按需选择一个即可：
+            两个压缩包**功能完全相同**，仅区别于是否自带 .NET 运行库，按需选择一个即可：
 
-            | 压缩包 | 说明 | 怎么选 |
+            | 压缩包 | 大小 | 怎么选 |
             | --- | --- | --- |
-            | `StayOn-${{ github.ref_name }}-win-x64-standalone.zip` | 内置 .NET 运行库（约 60+ MB） | **不确定是否装过 .NET 时选这个**，解压即用 |
-            | `StayOn-${{ github.ref_name }}-win-x64-framework-dependent.zip` | 不含运行库（约 230 KB） | 已安装 **.NET 9 或更高版本 Desktop Runtime** 时选这个 |
+            | `StayOn-${{ github.ref_name }}-win-x64-with-dotnet.zip` | 约 62 MB | **自带 .NET**，解压即用；不确定是否装过 .NET 时选这个 |
+            | `StayOn-${{ github.ref_name }}-win-x64-no-dotnet.zip` | 约 103 KB | **不含 .NET**，需本机已安装 .NET 9 或更高版本 Desktop Runtime |
 
-            > 如果选了 `framework-dependent` 且提示缺少运行库，可改用 `standalone` 包，或运行：
+            > 如果选了 `no-dotnet` 但本机缺少运行库，双击时会弹出微软官方提示，点击「是」即可跳转到下载页；也可以用命令安装：
             > ```powershell
             > winget install Microsoft.DotNet.DesktopRuntime.9
             > ```
