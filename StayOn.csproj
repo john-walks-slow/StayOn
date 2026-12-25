@@ -14,7 +14,11 @@
     <RootNamespace>StayOn</RootNamespace>
     <EnableWindowsTargeting>true</EnableWindowsTargeting>
     <Version>1.0.0</Version>
-    <Authors>StayOn</Authors>
+    <Authors>JohnnRen</Authors>
+    <Description>Minimal Windows system tray utility to keep awake, prevent lid-close sleep, and turn off the screen with auto-wake protection.</Description>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <RepositoryUrl>https://github.com/john-walks-slow/StayOn</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
   </PropertyGroup>
 
 </Project>

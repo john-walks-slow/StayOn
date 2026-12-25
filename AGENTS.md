@@ -15,15 +15,17 @@
 - `Core/SystemMessageWindow.cs` — 隐藏顶层 Win32 窗口，负责全局热键与电源广播监听（不可用 `HWND_MESSAGE`）。
 - `Core/AutoStartService.cs` — `HKCU\...\Run` 静默开机自启。
 - `Core/AppController.cs` — 状态协调、托盘图标/浮窗生命周期与退出清理。
-- `UI/FlyoutWindow.xaml(.cs)` — 单一托盘弹出卡片（左右键统一入口）。
+- `UI/FlyoutWindow.xaml(.cs)` — 单一托盘弹出卡片（左右键统一入口，三大并列功能卡片）。
+- `UI/StatusPopupWindow.xaml(.cs)` — 不抢焦点的 Win11 状态提示浮窗（切换保持唤醒、合盖不睡眠及开盖自动还原时显示）。
 - `UI/ScreenOffNoticeDialog.xaml(.cs)` — 首次启用防自动亮屏熄屏时的解锁说明弹窗。
 - `UI/ThemeManager.cs` & `UI/TrayIconRenderer.cs` — 系统深浅色 Design Token 与动态矢量托盘图标。
+- `.github/workflows/release.yml` — 推送 `v*` tag 时自动构建自包含单文件 `win-x64` zip 并发布 GitHub Release。
 
 ## 开发与调试
 
 - 构建：`dotnet build -c Release`
-- 发布（零外部依赖，离线可用）：`dotnet publish -c Release --no-build -o publish`
-- 运行：`.\publish\StayOn.exe`
+- 发布（自包含单文件，免装 Runtime）：`dotnet publish StayOn.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:DebugType=none -p:DebugSymbols=false -o publish/win-x64`
+- 运行：`.\publish\win-x64\StayOn.exe`
 
 ## 规范
 
