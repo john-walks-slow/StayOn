@@ -18,9 +18,11 @@ public sealed class AppConfig
     public bool KeepAwakeEnabled { get; set; } = true;
     public AwakeDuration Duration { get; set; } = AwakeDuration.Indefinite;
     public bool LidNoSleepEnabled { get; set; } = false;
+    public bool RestoreLidOnOpen { get; set; } = false;
     public bool KeepScreenOn { get; set; } = false;
     public bool PreventAutoWakeOnScreenOff { get; set; } = true;
     public bool ScreenOffLockTipShown { get; set; } = false;
+    public HotkeyBinding AwakeToggleHotkey { get; set; } = HotkeyBinding.DefaultAwakeToggle;
     public HotkeyBinding LidToggleHotkey { get; set; } = HotkeyBinding.DefaultLidToggle;
     public HotkeyBinding ScreenOffHotkey { get; set; } = HotkeyBinding.DefaultScreenOff;
 
@@ -54,6 +56,7 @@ public sealed class AppConfig
                 {
                     if (!Enum.IsDefined(cfg.Duration))
                         cfg.Duration = AwakeDuration.Indefinite;
+                    cfg.AwakeToggleHotkey ??= HotkeyBinding.DefaultAwakeToggle;
                     cfg.LidToggleHotkey ??= HotkeyBinding.DefaultLidToggle;
                     cfg.ScreenOffHotkey ??= HotkeyBinding.DefaultScreenOff;
                     return cfg;

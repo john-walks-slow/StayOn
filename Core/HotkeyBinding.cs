@@ -6,6 +6,7 @@ namespace StayOn.Core;
 public sealed record HotkeyBinding(uint Modifiers, uint VirtualKey)
 {
     public static readonly HotkeyBinding None = new(0, 0);
+    public static readonly HotkeyBinding DefaultAwakeToggle = new(Win32.ModWin | Win32.ModAlt, Win32.VkA);
     public static readonly HotkeyBinding DefaultLidToggle = new(Win32.ModWin | Win32.ModAlt, Win32.VkL);
     public static readonly HotkeyBinding DefaultScreenOff = new(Win32.ModWin | Win32.ModAlt, Win32.VkS);
 

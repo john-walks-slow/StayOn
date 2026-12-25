@@ -14,6 +14,7 @@ public partial class FlyoutWindow : Window
     private enum HotkeySlot
     {
         None,
+        AwakeToggle,
         LidToggle,
         ScreenOff
     }
@@ -94,7 +95,10 @@ public partial class FlyoutWindow : Window
             Dur6h.IsChecked = cfg.Duration == AwakeDuration.Hours6;
             Dur12h.IsChecked = cfg.Duration == AwakeDuration.Hours12;
 
-            LidNoSleepToggle.IsChecked = _controller.LidAction.IsNoSleepApplied;
+            var lidOn = _controller.LidAction.IsNoSleepApplied;
+            LidNoSleepToggle.IsChecked = lidOn;
+            RestoreLidOnOpenToggle.IsChecked = cfg.RestoreLidOnOpen;
+            RestoreLidOnOpenRow.Opacity = lidOn ? 1.0 : 0.6;
             if (_controller.LidAction.WasExternallyModified)
             {
                 LidWarningBadge.Visibility = Visibility.Visible;
@@ -110,8 +114,12 @@ public partial class FlyoutWindow : Window
             PreventAutoWakeToggle.IsChecked = cfg.PreventAutoWakeOnScreenOff;
             AutoStartToggle.IsChecked = AutoStartService.IsEnabled();
 
+            SyncHotkeyButton(AwakeHotkeyButton, HotkeySlot.AwakeToggle, cfg.AwakeToggleHotkey, _controller.AwakeHotkeyError);
             SyncHotkeyButton(LidHotkeyButton, HotkeySlot.LidToggle, cfg.LidToggleHotkey, _controller.LidHotkeyError);
             SyncHotkeyButton(ScreenOffHotkeyButton, HotkeySlot.ScreenOff, cfg.ScreenOffHotkey, _controller.ScreenOffHotkeyError);
+            ResetHotkeysButton.Visibility = _controller.HasCustomHotkeys
+                ? Visibility.Visible
+                : Visibility.Collapsed;
         }
         finally
         {
@@ -164,7 +172,9 @@ public partial class FlyoutWindow : Window
                 var target = _recordingSlot;
                 _recordingSlot = HotkeySlot.None;
 
-                if (target == HotkeySlot.LidToggle)
+                if (target == HotkeySlot.AwakeToggle)
+                    _controller.SetAwakeToggleHotkey(captured);
+                else if (target == HotkeySlot.LidToggle)
                     _controller.SetLidToggleHotkey(captured);
                 else if (target == HotkeySlot.ScreenOff)
                     _controller.SetScreenOffHotkey(captured);
@@ -186,7 +196,7 @@ public partial class FlyoutWindow : Window
     private void PositionNearTaskbar()
     {
         // Never call Window.Measure() manually without Arrange() — read ActualHeight once laid out.
-        var height = ActualHeight > 0 ? ActualHeight : 306;
+        var height = ActualHeight > 0 ? ActualHeight : 372;
 
         var screen = Screen.FromPoint(System.Windows.Forms.Control.MousePosition);
         var wa = screen.WorkingArea;
@@ -224,6 +234,12 @@ public partial class FlyoutWindow : Window
         _controller.SetLidNoSleep(LidNoSleepToggle.IsChecked == true);
     }
 
+    private void OnRestoreLidOnOpenClick(object sender, RoutedEventArgs e)
+    {
+        if (_isSyncing) return;
+        _controller.SetRestoreLidOnOpen(RestoreLidOnOpenToggle.IsChecked == true);
+    }
+
     private void OnKeepScreenOnClick(object sender, RoutedEventArgs e)
     {
         if (_isSyncing) return;
@@ -243,6 +259,11 @@ public partial class FlyoutWindow : Window
         _controller.TriggerScreenOff();
     }
 
+    private void OnAwakeHotkeyClick(object sender, RoutedEventArgs e)
+    {
+        ToggleHotkeyRecording(HotkeySlot.AwakeToggle);
+    }
+
     private void OnLidHotkeyClick(object sender, RoutedEventArgs e)
     {
         ToggleHotkeyRecording(HotkeySlot.LidToggle);
@@ -251,6 +272,13 @@ public partial class FlyoutWindow : Window
     private void OnScreenOffHotkeyClick(object sender, RoutedEventArgs e)
     {
         ToggleHotkeyRecording(HotkeySlot.ScreenOff);
+    }
+
+    private void OnResetHotkeysClick(object sender, RoutedEventArgs e)
+    {
+        _recordingSlot = HotkeySlot.None;
+        _hotkeyRecorder.Stop();
+        _controller.ResetHotkeysToDefault();
     }
 
     private void OnAutoStartClick(object sender, RoutedEventArgs e)

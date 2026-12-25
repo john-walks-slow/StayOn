@@ -10,20 +10,24 @@ namespace StayOn.Core;
 /// </summary>
 public sealed class SystemMessageWindow : IDisposable
 {
+    public const int HotkeyIdAwakeToggle = 1000;
     public const int HotkeyIdLidToggle = 1001;
     public const int HotkeyIdScreenOff = 1002;
 
     private readonly HwndSource _hwndSource;
     private readonly List<IntPtr> _powerNotifyHandles = new();
+    private bool _awakeHotkeyRegistered;
     private bool _lidHotkeyRegistered;
     private bool _screenOffHotkeyRegistered;
     private bool _disposed;
 
     public IntPtr Handle => _hwndSource.Handle;
 
+    public event Action? AwakeToggleHotkeyPressed;
     public event Action? LidToggleHotkeyPressed;
     public event Action? ScreenOffHotkeyPressed;
     public event Action? LidOrSchemeChanged;
+    public event Action<bool>? LidSwitchStateChanged;
     public event Action<int>? ConsoleDisplayStateChanged;
 
     public SystemMessageWindow()
@@ -41,15 +45,26 @@ public sealed class SystemMessageWindow : IDisposable
         _hwndSource.AddHook(WndProc);
 
         RegisterPowerNotification(Win32.GuidLidCloseAction);
+        RegisterPowerNotification(Win32.GuidLidSwitchStateChange);
         RegisterPowerNotification(Win32.GuidActivePowerScheme);
         RegisterPowerNotification(Win32.GuidConsoleDisplayState);
     }
 
-    public (bool LidRegistered, bool ScreenOffRegistered) ApplyHotkeys(
+    public (bool AwakeRegistered, bool LidRegistered, bool ScreenOffRegistered) ApplyHotkeys(
+        HotkeyBinding awakeHotkey,
         HotkeyBinding lidHotkey,
         HotkeyBinding screenOffHotkey)
     {
         SuspendHotkeys();
+
+        if (!awakeHotkey.IsEmpty)
+        {
+            _awakeHotkeyRegistered = Win32.RegisterHotKey(
+                Handle,
+                HotkeyIdAwakeToggle,
+                awakeHotkey.Modifiers | Win32.ModNoRepeat,
+                awakeHotkey.VirtualKey);
+        }
 
         if (!lidHotkey.IsEmpty)
         {
@@ -69,11 +84,20 @@ public sealed class SystemMessageWindow : IDisposable
                 screenOffHotkey.VirtualKey);
         }
 
-        return (lidHotkey.IsEmpty || _lidHotkeyRegistered, screenOffHotkey.IsEmpty || _screenOffHotkeyRegistered);
+        return (
+            awakeHotkey.IsEmpty || _awakeHotkeyRegistered,
+            lidHotkey.IsEmpty || _lidHotkeyRegistered,
+            screenOffHotkey.IsEmpty || _screenOffHotkeyRegistered);
     }
 
     public void SuspendHotkeys()
     {
+        if (_awakeHotkeyRegistered)
+        {
+            Win32.UnregisterHotKey(Handle, HotkeyIdAwakeToggle);
+            _awakeHotkeyRegistered = false;
+        }
+
         if (_lidHotkeyRegistered)
         {
             Win32.UnregisterHotKey(Handle, HotkeyIdLidToggle);
@@ -100,7 +124,12 @@ public sealed class SystemMessageWindow : IDisposable
         if (msg == Win32.WmHotKey)
         {
             var id = wParam.ToInt32();
-            if (id == HotkeyIdLidToggle)
+            if (id == HotkeyIdAwakeToggle)
+            {
+                AwakeToggleHotkeyPressed?.Invoke();
+                handled = true;
+            }
+            else if (id == HotkeyIdLidToggle)
             {
                 LidToggleHotkeyPressed?.Invoke();
                 handled = true;
@@ -123,6 +152,11 @@ public sealed class SystemMessageWindow : IDisposable
                 {
                     LidOrSchemeChanged?.Invoke();
                 }
+                else if (settingGuid == Win32.GuidLidSwitchStateChange && dataLength >= 4)
+                {
+                    var isOpen = Marshal.ReadInt32(lParam, 20) != 0;
+                    LidSwitchStateChanged?.Invoke(isOpen);
+                }
                 else if (settingGuid == Win32.GuidConsoleDisplayState && dataLength >= 4)
                 {
                     var state = Marshal.ReadInt32(lParam, 20);
@@ -143,10 +177,7 @@ public sealed class SystemMessageWindow : IDisposable
         if (_disposed) return;
         _disposed = true;
 
-        if (_lidHotkeyRegistered)
-            Win32.UnregisterHotKey(Handle, HotkeyIdLidToggle);
-        if (_screenOffHotkeyRegistered)
-            Win32.UnregisterHotKey(Handle, HotkeyIdScreenOff);
+        SuspendHotkeys();
 
         foreach (var h in _powerNotifyHandles)
             Win32.UnregisterPowerSettingNotification(h);

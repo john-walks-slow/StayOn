@@ -6,6 +6,7 @@ internal static class Win32
 {
     public static readonly Guid GuidSystemButtonSubgroup = new("4f971e89-eebd-4455-a8de-9e59040e7347");
     public static readonly Guid GuidLidCloseAction = new("5ca83367-6e45-459f-a27b-476b1d01c936");
+    public static readonly Guid GuidLidSwitchStateChange = new("ba3e0f4d-b817-4094-a2d1-d56379e6a0f3");
     public static readonly Guid GuidActivePowerScheme = new("31f9f286-5084-42fe-b720-2b0264993763");
     public static readonly Guid GuidConsoleDisplayState = new("6fe69556-704a-47a0-8f24-c28d936fda47");
 
@@ -55,8 +56,14 @@ internal static class Win32
     public const int VkBack = 0x08;
     public const int VkEscape = 0x1B;
     public const int VkDelete = 0x2E;
+    public const int VkA = 0x41;
     public const int VkS = 0x53;
     public const int VkL = 0x4C;
+
+    public const int GwlExStyle = -20;
+    public const int WsExTransparent = 0x00000020;
+    public const int WsExToolWindow = 0x00000080;
+    public const int WsExNoActivate = 0x08000000;
 
     public const uint SwpNoActivate = 0x0010;
     public const uint SwpShowWindow = 0x0040;
@@ -204,6 +211,12 @@ internal static class Win32
     [DllImport("user32.dll")]
     [return: MarshalAs(UnmanagedType.Bool)]
     public static extern bool SetForegroundWindow(IntPtr hWnd);
+
+    [DllImport("user32.dll", SetLastError = true)]
+    public static extern int GetWindowLong(IntPtr hWnd, int nIndex);
+
+    [DllImport("user32.dll", SetLastError = true)]
+    public static extern int SetWindowLong(IntPtr hWnd, int nIndex, int dwNewLong);
 
     // DwmApi
     [DllImport("dwmapi.dll")]
